@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import Badge from 'primevue/badge'
+import { useFavoritesStore } from '@/features/toggle-favorite'
 import { APP_NAME } from '@/shared/config'
+
+const favorites = useFavoritesStore()
 </script>
 
 <template>
@@ -10,6 +14,7 @@ import { APP_NAME } from '@/shared/config'
       <RouterLink class="app-header__link" :to="{ name: 'recipes' }">Рецепти</RouterLink>
       <RouterLink class="app-header__link" :to="{ name: 'favorites' }">
         Обране
+        <Badge v-if="favorites.count" :value="favorites.count" size="small" />
       </RouterLink>
       <RouterLink class="app-header__link" :to="{ name: 'meal-plan' }">
         План
