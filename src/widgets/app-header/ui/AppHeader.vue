@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import Badge from 'primevue/badge'
+import { useMealPlanStore } from '@/entities/meal-plan'
 import { useFavoritesStore } from '@/features/toggle-favorite'
 import { ThemeToggle } from '@/features/toggle-theme'
 import { APP_NAME } from '@/shared/config'
 
 const favorites = useFavoritesStore()
+const mealPlan = useMealPlanStore()
 </script>
 
 <template>
@@ -19,6 +21,7 @@ const favorites = useFavoritesStore()
       </RouterLink>
       <RouterLink class="app-header__link" :to="{ name: 'meal-plan' }">
         План
+        <Badge v-if="mealPlan.totalCount" :value="mealPlan.totalCount" size="small" severity="secondary" />
       </RouterLink>
       <RouterLink class="app-header__link" :to="{ name: 'my-recipes' }">Мої рецепти</RouterLink>
     </nav>
