@@ -19,6 +19,7 @@ const props = defineProps<{
   recipeId: number
   recipeName: string
   defaultServings: number
+  local?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -55,6 +56,7 @@ function onSubmit() {
   mealPlan.addEntry({
     recipeId: props.recipeId,
     recipeName: props.recipeName,
+    local: props.local,
     day: form.day,
     meal: form.meal,
     servings: form.servings,

@@ -1,47 +1,76 @@
 <script setup lang="ts">
 import Tag from 'primevue/tag'
+import { computed } from 'vue'
 import { DIFFICULTY_LABELS, useRecipeDetails } from '@/entities/recipe'
 import { AddToMealPlanForm } from '@/features/add-to-meal-plan'
+import { useMyRecipesStore } from '@/features/create-recipe'
 import { ToggleFavoriteButton } from '@/features/toggle-favorite'
 import { AppPageHeader, AppStateBlock } from '@/shared/ui'
 
 const props = defineProps<{
   id: number
+  local?: boolean
 }>()
 
-const { data: recipe, status, error, retry } = useRecipeDetails(() => props.id)
+const myRecipes = useMyRecipesStore()
+const { data: remoteRecipe, status, error, retry } = useRecipeDetails(() =>
+  props.local ? null : props.id,
+)
+const recipe = computed(() =>
+  props.local
+    ? (myRecipes.recipes.find((item) => item.id === props.id) ?? null)
+    : remoteRecipe.value,
+)
 </script>
 
 <template>
   <section class="recipe-page">
-    <RouterLink class="recipe-page__back" :to="{ name: 'recipes' }">← До каталогу</RouterLink>
+    <RouterLink class="recipe-page__back" :to="{ name: local ? 'my-recipes' : 'recipes' }">
+      {{ local ? '← До моїх рецептів' : '← До каталогу' }}
+    </RouterLink>
 
-    <AppStateBlock v-if="status === 'loading'" status="loading" message="Завантаження рецепта…" />
-    <AppStateBlock v-else-if="status === 'error'" status="error" :message="error" @retry="retry" />
+    <AppStateBlock
+      v-if="!local && status === 'loading'"
+      status="loading"
+      message="Завантаження рецепта…"
+    />
+    <AppStateBlock
+      v-else-if="!local && status === 'error'"
+      status="error"
+      :message="error"
+      @retry="retry"
+    />
 
     <template v-else-if="recipe">
-      <AppPageHeader :title="recipe.name" :subtitle="`${recipe.cuisine} · ★ ${recipe.rating} (${recipe.reviewCount})`">
-        <template #actions>
+      <AppPageHeader
+        :title="recipe.name"
+        :subtitle="local ? recipe.cuisine : `${recipe.cuisine} · ★ ${recipe.rating} (${recipe.reviewCount})`"
+      >
+        <template v-if="!local" #actions>
           <ToggleFavoriteButton :recipe-id="recipe.id" />
         </template>
       </AppPageHeader>
 
-      <div class="recipe-page__top">
-        <img v-if="recipe.image" class="recipe-page__image" :src="recipe.image" :alt="recipe.name" />
+      <div class="recipe-page__top" :class="{ 'recipe-page__top--local': local }">
+        <img v-if="!local && recipe.image" class="recipe-page__image" :src="recipe.image" :alt="recipe.name" />
         <div class="recipe-page__facts card">
           <dl class="recipe-page__list">
             <dt>Складність</dt>
             <dd>{{ DIFFICULTY_LABELS[recipe.difficulty] }}</dd>
-            <dt>Підготовка</dt>
+            <dt>{{ local ? 'Час' : 'Підготовка' }}</dt>
             <dd>{{ recipe.prepTime }} хв</dd>
-            <dt>Приготування</dt>
-            <dd>{{ recipe.cookTime }} хв</dd>
+            <template v-if="!local">
+              <dt>Приготування</dt>
+              <dd>{{ recipe.cookTime }} хв</dd>
+            </template>
             <dt>Порції</dt>
             <dd>{{ recipe.servings }}</dd>
-            <dt>Калорії</dt>
-            <dd>{{ recipe.calories }} ккал / порція</dd>
+            <template v-if="!local">
+              <dt>Калорії</dt>
+              <dd>{{ recipe.calories }} ккал / порція</dd>
+            </template>
           </dl>
-          <div class="recipe-page__tags">
+          <div v-if="!local" class="recipe-page__tags">
             <RouterLink
               v-for="tag in recipe.tags"
               :key="tag"
@@ -73,9 +102,11 @@ const { data: recipe, status, error, retry } = useRecipeDetails(() => props.id)
           :recipe-id="recipe.id"
           :recipe-name="recipe.name"
           :default-servings="recipe.servings"
+          :local="local"
         />
       </div>
     </template>
+    <AppStateBlock v-else status="empty" message="Рецепт не знайдено" />
   </section>
 </template>
 
@@ -94,6 +125,10 @@ const { data: recipe, status, error, retry } = useRecipeDetails(() => props.id)
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 16px;
+
+    &--local {
+      grid-template-columns: 1fr;
+    }
   }
 
   &__image {

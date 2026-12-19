@@ -21,7 +21,14 @@ const myRecipes = useMyRecipesStore()
     <ul v-else class="my-recipes__list">
       <li v-for="recipe in myRecipes.recipes" :key="recipe.id" class="my-recipes__item card">
         <div>
-          <h3 class="my-recipes__name">{{ recipe.name }}</h3>
+          <h3 class="my-recipes__name">
+            <RouterLink
+              class="my-recipes__link"
+              :to="{ name: 'my-recipe-details', params: { id: recipe.id } }"
+            >
+              {{ recipe.name }}
+            </RouterLink>
+          </h3>
           <p class="my-recipes__meta">
             {{ recipe.cuisine }} · {{ DIFFICULTY_LABELS[recipe.difficulty] }} · {{ recipe.prepTime }} хв ·
             {{ recipe.servings }} порц. · {{ recipe.ingredients.length }} інгредієнтів
@@ -70,6 +77,15 @@ const myRecipes = useMyRecipesStore()
   &__name {
     margin: 0;
     font-size: 1.05rem;
+  }
+
+  &__link {
+    color: var(--p-primary-color);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 
   &__meta {

@@ -48,7 +48,7 @@ function changeDay(id: string, day: WeekDay) {
           <span class="meal-plan__meal">{{ MEAL_TIME_LABELS[entry.meal] }}</span>
           <RouterLink
             class="meal-plan__recipe"
-            :to="{ name: 'recipe-details', params: { id: entry.recipeId } }"
+            :to="{ name: entry.local ? 'my-recipe-details' : 'recipe-details', params: { id: entry.recipeId } }"
           >
             {{ entry.recipeName }}
           </RouterLink>
