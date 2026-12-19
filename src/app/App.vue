@@ -7,7 +7,13 @@ import { AppHeader } from '@/widgets/app-header'
   <div class="layout">
     <AppHeader />
     <main class="layout__main">
-      <RouterView />
+      <RouterView v-slot="{ Component }">
+        <Transition name="page" mode="out-in">
+          <KeepAlive include="RecipesPage">
+            <component :is="Component" />
+          </KeepAlive>
+        </Transition>
+      </RouterView>
     </main>
     <Toast position="bottom-right" />
   </div>

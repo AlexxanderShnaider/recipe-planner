@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Badge from 'primevue/badge'
 import { useFavoritesStore } from '@/features/toggle-favorite'
+import { ThemeToggle } from '@/features/toggle-theme'
 import { APP_NAME } from '@/shared/config'
 
 const favorites = useFavoritesStore()
@@ -22,6 +23,7 @@ const favorites = useFavoritesStore()
       <RouterLink class="app-header__link" :to="{ name: 'my-recipes' }">Мої рецепти</RouterLink>
     </nav>
 
+    <ThemeToggle />
   </header>
 </template>
 
