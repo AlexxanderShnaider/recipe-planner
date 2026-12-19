@@ -5,6 +5,7 @@ export interface MealPlanEntry {
   id: string
   recipeId: number
   recipeName: string
+  local?: boolean
   day: WeekDay
   meal: MealTime
   servings: number

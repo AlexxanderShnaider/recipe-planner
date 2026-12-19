@@ -38,6 +38,13 @@ export const router = createRouter({
       meta: { title: 'Мої рецепти' },
     },
     {
+      path: '/my-recipes/:id(\\d+)',
+      name: 'my-recipe-details',
+      component: () => import('@/pages/recipe-details'),
+      props: (route) => ({ id: Number(route.params.id), local: true }),
+      meta: { title: 'Мій рецепт' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/pages/not-found'),
