@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RecipeCard, type Recipe } from '@/entities/recipe'
+import { ToggleFavoriteButton } from '@/features/toggle-favorite'
 
 defineProps<{
   recipes: Recipe[]
@@ -9,7 +10,11 @@ defineProps<{
 <template>
   <ul class="recipe-list">
     <li v-for="recipe in recipes" :key="recipe.id" class="recipe-list__item">
-      <RecipeCard :recipe="recipe" />
+      <RecipeCard :recipe="recipe">
+        <template #actions>
+          <ToggleFavoriteButton :recipe-id="recipe.id" />
+        </template>
+      </RecipeCard>
     </li>
   </ul>
 </template>

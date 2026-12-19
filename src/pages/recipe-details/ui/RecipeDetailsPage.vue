@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Tag from 'primevue/tag'
 import { DIFFICULTY_LABELS, useRecipeDetails } from '@/entities/recipe'
+import { ToggleFavoriteButton } from '@/features/toggle-favorite'
 import { AppPageHeader, AppStateBlock } from '@/shared/ui'
 
 const props = defineProps<{
@@ -18,7 +19,11 @@ const { data: recipe, status, error, retry } = useRecipeDetails(() => props.id)
     <AppStateBlock v-else-if="status === 'error'" status="error" :message="error" @retry="retry" />
 
     <template v-else-if="recipe">
-      <AppPageHeader :title="recipe.name" :subtitle="`${recipe.cuisine} · ★ ${recipe.rating} (${recipe.reviewCount})`" />
+      <AppPageHeader :title="recipe.name" :subtitle="`${recipe.cuisine} · ★ ${recipe.rating} (${recipe.reviewCount})`">
+        <template #actions>
+          <ToggleFavoriteButton :recipe-id="recipe.id" />
+        </template>
+      </AppPageHeader>
 
       <div class="recipe-page__top">
         <img v-if="recipe.image" class="recipe-page__image" :src="recipe.image" :alt="recipe.name" />
