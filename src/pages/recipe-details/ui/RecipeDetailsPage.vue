@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Tag from 'primevue/tag'
 import { DIFFICULTY_LABELS, useRecipeDetails } from '@/entities/recipe'
+import { AddToMealPlanForm } from '@/features/add-to-meal-plan'
 import { ToggleFavoriteButton } from '@/features/toggle-favorite'
 import { AppPageHeader, AppStateBlock } from '@/shared/ui'
 
@@ -65,6 +66,14 @@ const { data: recipe, status, error, retry } = useRecipeDetails(() => props.id)
             <li v-for="step in recipe.instructions" :key="step">{{ step }}</li>
           </ol>
         </div>
+      </div>
+
+      <div class="card">
+        <AddToMealPlanForm
+          :recipe-id="recipe.id"
+          :recipe-name="recipe.name"
+          :default-servings="recipe.servings"
+        />
       </div>
     </template>
   </section>
